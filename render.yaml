@@ -32,3 +32,5 @@ services:
         sync: false
       - key: ENABLE_KEEP_ALIVE
         value: "true"
+      - key: KEEP_ALIVE_URL
+        value: https://backend-0f5d.onrender.com
