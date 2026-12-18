@@ -8,6 +8,9 @@ export class EmailService {
     if (process.env.SMTP_SERVICE && process.env.SMTP_USER && pass) {
       return nodemailer.createTransport({
         service: process.env.SMTP_SERVICE,
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
         auth: {
           user: process.env.SMTP_USER,
           pass,
@@ -25,6 +28,9 @@ export class EmailService {
         host: process.env.SMTP_HOST,
         port: parseInt(process.env.SMTP_PORT || '587', 10),
         secure: process.env.SMTP_PORT === '465' || process.env.SMTP_SECURE === 'true',
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
         auth: {
           user: process.env.SMTP_USER,
           pass,
