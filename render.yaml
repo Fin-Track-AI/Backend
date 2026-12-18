@@ -30,6 +30,10 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
+      - key: GOOGLE_SCRIPT_EMAIL_URL
+        sync: false
+      - key: GOOGLE_SCRIPT_SECRET
+        sync: false
       - key: BREVO_API_KEY
         sync: false
       - key: BREVO_SENDER_EMAIL

@@ -40,6 +40,40 @@ export class EmailService {
     return null;
   }
 
+  static async sendViaGoogleScript({ email, otp, html }) {
+    const scriptUrl = process.env.GOOGLE_SCRIPT_EMAIL_URL.trim();
+    const res = await fetch(scriptUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      redirect: 'follow',
+      body: JSON.stringify({
+        to: email,
+        subject: `${otp} is your FinTrack verification code`,
+        html,
+        secret: process.env.GOOGLE_SCRIPT_SECRET || '',
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+
+    const text = await res.text().catch(() => '');
+    if (!res.ok) {
+      return { sent: false, error: `Google Script error (${res.status}): ${text || res.statusText}` };
+    }
+
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && parsed.ok === false) {
+        return { sent: false, error: parsed.error || 'Google Script failed to send email' };
+      }
+    } catch {
+      // Non-JSON 200 OK response is acceptable if the Apps Script returned plain text
+    }
+
+    return { sent: true };
+  }
+
   static async sendViaBrevo({ email, otp, html }) {
     const senderEmail = process.env.BREVO_SENDER_EMAIL || process.env.SMTP_USER;
     if (!senderEmail) {
@@ -112,6 +146,9 @@ export class EmailService {
 
     // Prefer HTTPS Email APIs (Render free tier blocks outbound SMTP ports 25/465/587)
     try {
+      if (process.env.GOOGLE_SCRIPT_EMAIL_URL) {
+        return await this.sendViaGoogleScript({ email, otp, html });
+      }
       if (process.env.BREVO_API_KEY) {
         return await this.sendViaBrevo({ email, otp, html });
       }
